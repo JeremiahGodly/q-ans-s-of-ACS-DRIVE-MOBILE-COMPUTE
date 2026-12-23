@@ -340,6 +340,22 @@ SUBJECTS_CONFIG = [
     }
 ]
 
+STANDALONE_PAGES = [
+    {
+        "id": "eet205",
+        "code": "EET205",
+        "title": "Analog Electronics",
+        "short": "Analog Electronics (EET205)",
+        "icon": "🔌",
+        "color": "#f97316",
+        "semester": "s3",
+        "cat_label": "S3 EEE",
+        "q_label": "83 Qs • 81 Diagrams • Notes",
+        "filename": "analog_electronics.html",
+        "external_page": True,
+    }
+]
+
 SEMESTERS_DATA = [
     {
         "key": "s1s2",
@@ -349,6 +365,15 @@ SEMESTERS_DATA = [
         "badge": "6 Subjects",
         "desc": "Foundational mathematics, physics, mechanics, electrical basics and C programming",
         "ids": ["lac", "vcdet", "physics", "mechanics", "beee", "cprog"]
+    },
+    {
+        "key": "s3",
+        "title": "S3 EEE",
+        "short_title": "S3",
+        "icon": "🔌",
+        "badge": "1 Subject",
+        "desc": "Analog electronics complete notes, 83 solved Q&As, 81 circuit diagrams and formula sheet",
+        "ids": ["eet205"]
     },
     {
         "key": "s6",
@@ -1173,14 +1198,14 @@ pre, code {
 .sem-dropdown-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.42rem;
     background: var(--bg-surface);
     color: var(--text-main);
     border: 1px solid var(--border-subtle);
-    padding: 0.5rem 0.95rem;
+    padding: 0.44rem 0.78rem;
     border-radius: 10px;
     font-family: var(--font-main);
-    font-size: 0.84rem;
+    font-size: 0.81rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1229,23 +1254,24 @@ pre, code {
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    min-width: 330px;
+    min-width: 365px;
     background: var(--bg-surface);
+    background-color: var(--bg-surface);
+    opacity: 1;
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
-    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75);
-    padding: 0.4rem;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    padding: 0.45rem;
     display: none;
     flex-direction: column;
     gap: 0.25rem;
     z-index: 99999 !important;
-    animation: semMenuFadeIn 0.18s ease-out;
-    backdrop-filter: blur(16px);
+    animation: semMenuSlideIn 0.14s ease-out;
 }
 
-@keyframes semMenuFadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+@keyframes semMenuSlideIn {
+    from { transform: translateY(-4px); }
+    to { transform: translateY(0); }
 }
 
 .sem-dropdown.open .sem-dropdown-menu {
@@ -1718,6 +1744,10 @@ function selectSubjectFromMenu(targetViewId, e) {
 
 function handleMobileSelect(val) {
     if (!val) return;
+    if (val.endsWith('.html')) {
+        window.location.href = val;
+        return;
+    }
     switchTab(val);
 }
 
@@ -1783,7 +1813,7 @@ function switchTab(targetId) {
     const indSem = document.getElementById('indicator-sem');
     const indTitle = document.getElementById('indicator-title');
     if (indSem) {
-        const semLabels = { 's1s2': 'S1 / S2 Foundation', 's6': 'S6 EEE', 's7': 'S7 EEE' };
+        const semLabels = { 's1s2': 'S1 / S2 Foundation', 's3': 'S3 EEE', 's6': 'S6 EEE', 's7': 'S7 EEE' };
         indSem.textContent = semLabels[activeSem] || activeSem.toUpperCase();
     }
     if (indTitle && activeTitle) {
@@ -1863,7 +1893,7 @@ FLOATING_TIMER_HTML = """
 
 # Render Semester Dropdown Navigation Component
 def render_semester_nav_bar(is_index=True, current_sid="acs"):
-    subj_map = {s["id"]: s for s in SUBJECTS_CONFIG}
+    subj_map = {s["id"]: s for s in SUBJECTS_CONFIG + STANDALONE_PAGES}
 
     active_sem_key = "s7"
     if current_sid:
@@ -1887,9 +1917,23 @@ def render_semester_nav_bar(is_index=True, current_sid="acs"):
             s = subj_map[sid]
             is_item_active = (sid == current_sid)
             item_active_class = "active" if is_item_active else ""
-            q_cnt = sum(len(m["questions"]) for m in s["modules"])
+            is_external = s.get("external_page", False)
 
-            if is_index:
+            if is_external:
+                item_meta = s.get("q_label", "Separate Notes Page")
+                items_html.append(f"""
+                <a href="{s['filename']}" class="sem-menu-item {item_active_class}" data-sem="{sem_key}" title="Open {html.escape(s['title'])} ({s['code']}) notes page">
+                    <span class="item-icon">{s['icon']}</span>
+                    <div class="item-info">
+                        <span class="item-title">{s['title']}</span>
+                        <span class="item-code">{s['code']} &bull; {item_meta}</span>
+                    </div>
+                    <span class="item-badge-pill" style="border-color: {s['color']}; color: {s['color']};">{s['code']}</span>
+                </a>
+                """)
+                mobile_options.append(f'<option value="{s["filename"]}" {"selected" if is_item_active else ""}>{s["icon"]} {s["title"]} ({s["code"]}) — Notes</option>')
+            elif is_index:
+                q_cnt = sum(len(m["questions"]) for m in s["modules"])
                 items_html.append(f"""
                 <a href="#view-{sid}" class="sem-menu-item {item_active_class}" data-target="view-{sid}" data-sem="{sem_key}" data-title="{html.escape(s['title'])}" data-code="{s['code']}" data-icon="{s['icon']}" onclick="selectSubjectFromMenu('view-{sid}', event)">
                     <span class="item-icon">{s['icon']}</span>
@@ -1902,6 +1946,7 @@ def render_semester_nav_bar(is_index=True, current_sid="acs"):
                 """)
                 mobile_options.append(f'<option value="view-{sid}" {"selected" if is_item_active else ""}>{s["icon"]} {s["title"]} ({s["code"]})</option>')
             else:
+                q_cnt = sum(len(m["questions"]) for m in s["modules"])
                 items_html.append(f"""
                 <a href="{s['filename']}" class="sem-menu-item {item_active_class}" data-sem="{sem_key}">
                     <span class="item-icon">{s['icon']}</span>
@@ -1935,7 +1980,8 @@ def render_semester_nav_bar(is_index=True, current_sid="acs"):
         """)
 
     current_subj = subj_map.get(current_sid, SUBJECTS_CONFIG[0])
-    sem_label_active = "S7 EEE" if active_sem_key == "s7" else ("S6 EEE" if active_sem_key == "s6" else "S1 / S2 Foundation")
+    sem_label_map = {"s1s2": "S1 / S2 Foundation", "s3": "S3 EEE", "s6": "S6 EEE", "s7": "S7 EEE"}
+    sem_label_active = sem_label_map.get(active_sem_key, active_sem_key.upper())
 
     return f"""
     <div class="semester-nav-container">
@@ -2016,7 +2062,7 @@ def generate_standalone_page(s_info, inner_html, all_css, all_js):
 
             <!-- Interactive Features -->
             <nav class="feature-nav-bar" aria-label="Interactive Learning Features">
-                <a href="index.html" class="feature-nav-link" title="Return to Portal Home &amp; All 15 Subjects">📚 All Subjects (15)</a>
+                <a href="index.html" class="feature-nav-link" title="Return to Portal Home &amp; All 16 Subjects">📚 All Subjects (16)</a>
                 <a href="animations.html" class="feature-nav-link" title="60fps Real-Time Motion Graphics &amp; Simulators Window">🎬 60fps Simulators</a>
                 <a href="mindmap.html" class="feature-nav-link" title="Large Interactive Neural Mind Map with glowing synapses">🧠 Mind Map</a>
                 <a href="activities.html" class="feature-nav-link" title="Gamified Focus Lab, Nano Banana Portals &amp; Engineering Drills">🎯 Focus Lab</a>
@@ -2196,12 +2242,16 @@ def main():
         print(f"  [+] Standalone: {s['filename']:24s} ({len(standalone_html):,} bytes, {q_count} Qs, {num_qps} QPs)")
 
     # Footer links grouped by Semester
+    all_subj_lookup = {item["id"]: item for item in SUBJECTS_CONFIG + STANDALONE_PAGES}
     footer_cols = []
     for sem in SEMESTERS_DATA:
         links = []
         for sid in sem["ids"]:
-            s = next(item for item in SUBJECTS_CONFIG if item["id"] == sid)
-            links.append(f'<a href="#{s["filename"]}" onclick="switchTab(\'view-{s["id"]}\')">{s["title"]} ({s["code"]})</a>')
+            s = all_subj_lookup[sid]
+            if s.get("external_page"):
+                links.append(f'<a href="{s["filename"]}">{s["title"]} ({s["code"]}) &mdash; Notes Page</a>')
+            else:
+                links.append(f'<a href="#{s["filename"]}" onclick="switchTab(\'view-{s["id"]}\')">{s["title"]} ({s["code"]})</a>')
         col_html = f"""
         <div class="footer-col">
             <div class="footer-group-title">{sem['icon']} {sem['title']}</div>
@@ -2222,7 +2272,7 @@ def main():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>KTU Engineering Exam Portal | S1/S2, S6, S7 Semesters &bull; 406 Questions &bull; Question Papers</title>
+    <title>KTU Engineering Exam Portal | S1/S2, S3, S6, S7 Semesters &bull; 406 Questions + EET205 Notes</title>
     
     <!-- Instant Anti-FOUC Theme Preload Script -->
     <script>
@@ -2257,7 +2307,7 @@ def main():
                 <div class="brand-logo-icon" aria-hidden="true">⚡</div>
                 <div class="brand-text">
                     <h1>KTU Mastery Portal</h1>
-                    <p class="brand-subtext">Semester-Wise Exam Vault: S1/S2, S6 &amp; S7 ({grand_total} Questions &bull; Authentic PYQs)</p>
+                    <p class="brand-subtext">Semester-Wise Exam Vault: S1/S2, S3, S6 &amp; S7 ({grand_total} Questions + EET205 Notes)</p>
                 </div>
             </div>
 
@@ -2367,7 +2417,7 @@ def main():
         <div class="footer-content">
             {footer_grouped_str}
             <p>Designed for APJ Abdul Kalam Technological University (KTU) Engineering Students. Formatted with rigorous paragraph-style academic answers, step-by-step mathematical derivations with KaTeX, explicit image placeholders, and targeted YouTube problem-solving video links.</p>
-            <p>&copy; 2026 Academic Engineering Portal. S1/S2, S6, S7 Semesters &bull; 406 Master University Questions.</p>
+            <p>&copy; 2026 Academic Engineering Portal. S1/S2, S3, S6, S7 Semesters &bull; 406 Master University Questions + EET205 Notes (83 Qs).</p>
         </div>
     </footer>
 

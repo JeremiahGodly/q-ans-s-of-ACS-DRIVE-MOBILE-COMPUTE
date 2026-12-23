@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16-BIT EXAM GAUNTLET HUD | 18 REGISTERED EXAMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card-bg: #141b26;
+      --border-outer: #3a4b66;
+      --border-inner: #5c78a5;
+      --neon-green: #39ff14;
+      --neon-cyan: #00f0ff;
+      --neon-amber: #ffb703;
+      --neon-magenta: #ff007f;
+      --neon-purple: #b565ff;
+      --text: #e2e8f0;
+      --text-dim: #718096;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      padding: 14px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: " ";
+      display: block;
+      position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.03));
+      z-index: 999;
+      background-size: 100% 4px, 6px 100%;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .crt-glow {
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.12), inset 0 0 15px rgba(0, 240, 255, 0.04);
+    }
+
+    .retro-box {
+      background: var(--card-bg);
+      border: 4px solid var(--border-outer);
+      box-shadow:
+        inset 2px 2px 0px #7094cc,
+        inset -2px -2px 0px #1a2536,
+        0 4px 10px rgba(0, 0, 0, 0.6);
+      padding: 12px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .retro-title {
+      font-size: 10px;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-shadow: 2px 2px 0 #00363a;
+    }
+
+    .retro-title-left::before {
+      content: "▶ ";
+      color: var(--neon-amber);
+      font-size: 10px;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 3px dashed var(--border-outer);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-logo {
+      font-size: 12px;
+      color: var(--neon-amber);
+      text-shadow: 2px 2px 0 #613600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 7px;
+      background: #1f2937;
+      border: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 8px;
+    }
+
+    .badge-cleared {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.08);
+    }
+
+    .badge-boss {
+      border-color: var(--neon-magenta);
+      color: var(--neon-magenta);
+      background: rgba(255, 0, 127, 0.1);
+    }
+
+    .player-card {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pixel-avatar {
+      width: 64px;
+      height: 64px;
+      background: #0d131f;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: inset 0 0 8px var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .player-info h3 { font-size: 11px; color: #fff; margin-bottom: 4px; }
+    .player-rank { color: var(--neon-green); font-size: 8px; margin-bottom: 8px; }
+
+    .meter-container { margin-bottom: 6px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      margin-bottom: 3px;
+      color: var(--text-dim);
+    }
+
+    .pixel-bar-bg {
+      height: 11px;
+      background: #090d14;
+      border: 2px solid #374151;
+      overflow: hidden;
+    }
+
+    .pixel-bar-fill { height: 100%; transition: width 0.35s steps(10); }
+    .bar-hp { background: linear-gradient(90deg, #ef4444, #f87171); width: 100%; }
+    .bar-mp { background: linear-gradient(90deg, #3b82f6, #60a5fa); width: 92%; }
+    .bar-exp { background: linear-gradient(90deg, #10b981, #34d399); width: 70%; }
+
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .time-box {
+      background: #090d14;
+      border: 2px solid #2d3748;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .time-val {
+      color: var(--neon-green);
+      margin-top: 2px;
+      font-family: 'VT323', monospace;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+
+    .boss-banner {
+      background: #1a0d18;
+      border: 3px solid var(--neon-magenta);
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .boss-countdown {
+      font-family: 'VT323', monospace;
+      font-size: 24px;
+      color: var(--neon-amber);
+      white-space: nowrap;
+    }
+
+    .crunch-alert {
+      background: rgba(255, 183, 3, 0.08);
+      border: 2px dashed var(--neon-amber);
+      padding: 8px;
+      font-size: 8px;
+      color: var(--neon-amber);
+      margin-bottom: 12px;
+    }
+
+    .tab-row { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+
+    .pixel-btn {
+      flex: 1;
+      min-width: 55px;
+      padding: 7px 4px;
+      background: #1e293b;
+      border: 2px solid var(--border-inner);
+      color: var(--text);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0f172a;
+    }
+
+    .pixel-btn:hover { background: #334155; color: var(--neon-cyan); }
+    .pixel-btn.active-tab {
+      background: #0f3a4a;
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; }
+
+    .quest-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .quest-item {
+      padding: 7px 9px;
+      background: #0e1420;
+      border: 2px solid #1f293d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 8px;
+    }
+
+    .quest-item.active { border-color: var(--neon-amber); background: rgba(255, 183, 3, 0.08); }
+    .quest-item.carryover { border-color: var(--neon-cyan); background: rgba(0, 240, 255, 0.06); }
+
+    .exam-row {
+      padding: 6px 8px;
+      background: #0e1420;
+      border: 2px solid #1f293d;
+      display: grid;
+      grid-template-columns: 18px 56px 34px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+    }
+
+    .exam-row.done { opacity: 0.4; text-decoration: line-through; }
+    .exam-row.urgent { border-color: var(--neon-magenta); background: rgba(255, 0, 127, 0.09); }
+    .exam-row.sprint { border-color: var(--neon-amber); background: rgba(255, 183, 3, 0.05); }
+
+    .sem-pill { padding: 2px 4px; font-size: 7px; text-align: center; border: 1px solid; }
+    .sem-s6 { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+    .sem-s1 { color: var(--neon-amber); border-color: var(--neon-amber); }
+    .sem-s5 { color: var(--neon-purple); border-color: var(--neon-purple); }
+
+    .formula-tag {
+      background: #090d14;
+      border-left: 3px solid var(--neon-cyan);
+      padding: 5px 8px;
+      margin-top: 5px;
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: #93c5fd;
+    }
+
+    .sound-badge { cursor: pointer; user-select: none; }
+    input[type="checkbox"] { accent-color: var(--neon-green); cursor: pointer; }
+  </style>
+</head>
+<body class="crt-glow">
+
+  <div class="hud-header">
+    <div class="game-logo">★ 16-BIT 18-BOSS GAUNTLET ★</div>
+    <div style="display:flex; gap: 6px; align-items:center;">
+      <span class="badge badge-cleared">S7 CLEARED 🏆</span>
+      <span class="badge sound-badge" id="soundToggle" onclick="toggleSound()">SFX: ON</span>
+    </div>
+  </div>
+
+  <div class="boss-banner">
+    <div>
+      <div style="font-size:8px; color:var(--neon-magenta); margin-bottom:4px;">BOSS #1 [DEC 11 • AN]</div>
+      <div style="font-size:10px; color:#fff;">EET302 LINEAR CONTROL SYSTEMS</div>
+    </div>
+    <div class="boss-countdown" id="nextBossTimer">--D --H</div>
+  </div>
+
+  <div class="crunch-alert">
+    ⚠ GAUNTLET ALERT: DEC 14→18 = 5 CONSECUTIVE EXAMS (PS2, LAC, PE, VCDET, RES) • DEC 28 = DOUBLE HEADER!
+  </div>
+
+  <div class="retro-box">
+    <div class="retro-title">
+      <span class="retro-title-left">PLAYER STATUS</span>
+      <span class="badge" id="clearedCount">0 / 18 CLEARED</span>
+    </div>
+    <div class="player-card">
+      <div class="pixel-avatar">🤖</div>
+      <div class="player-info">
+        <h3>PILOT GODLY</h3>
+        <div class="player-rank">FROM BASICS TO MASTERY • S6 / S1 / S5</div>
+
+        <div class="meter-container">
+          <div class="meter-label">
+            <span>GAUNTLET PROGRESS</span>
+            <span id="expText">350 / 500 XP</span>
+          </div>
+          <div class="pixel-bar-bg">
+            <div class="pixel-bar-fill bar-exp" id="expBar"></div>
+          </div>
+        </div>
+
+        <div class="meter-container">
+          <div class="meter-label">
+            <span style="color:#f87171;">HP (ENERGY)</span>
+            <span>100 / 100</span>
+          </div>
+          <div class="pixel-bar-bg"><div class="pixel-bar-fill bar-hp"></div></div>
+        </div>
+
+        <div class="meter-container">
+          <div class="meter-label">
+            <span style="color:#60a5fa;">MP (ACS STATE SPACE CARRYOVER)</span>
+            <span>92 / 100</span>
+          </div>
+          <div class="pixel-bar-bg"><div class="pixel-bar-fill bar-mp"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="retro-box">
+    <div class="retro-title"><span class="retro-title-left">CHRONOMETER</span></div>
+    <div class="time-grid">
+      <div class="time-box">
+        <div style="font-size:8px; color:var(--text-dim);">LOCAL TIME</div>
+        <div class="time-val" id="clock">--:--:--</div>
+      </div>
+      <div class="time-box">
+        <div style="font-size:8px; color:var(--text-dim);">STUDY SPRINT</div>
+        <div class="time-val" id="stopwatch" style="color:var(--neon-amber);">00:00:00</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="pixel-btn" onclick="startTimer()">▶ START</button>
+      <button class="pixel-btn" onclick="pauseTimer()">⏸ PAUSE</button>
+      <button class="pixel-btn" onclick="resetTimer()">⏹ RESET</button>
+      <button class="pixel-btn" onclick="addXP(50)">+50 XP</button>
+    </div>
+  </div>
+
+  <div class="retro-box">
+    <div class="retro-title">
+      <span class="retro-title-left">ACTIVE SKILL TREE: EET302 LCS</span>
+      <span class="badge badge-boss">DEC 11</span>
+    </div>
+    <ul class="quest-list">
+      <li class="quest-item active">
+        <div>► M1: Open/Closed Loop, Modeling & Mason's Gain</div>
+        <span style="color:var(--neon-amber);">BASICS NOW</span>
+      </li>
+      <li class="quest-item">
+        <div>○ M2: 1st/2nd Order Response & P/PI/PD/PID</div>
+        <span style="color:var(--text-dim);">LVL 0/5</span>
+      </li>
+      <li class="quest-item">
+        <div>○ M3: Routh-Hurwitz Stability & Root Locus</div>
+        <span style="color:var(--text-dim);">LVL 0/5</span>
+      </li>
+      <li class="quest-item">
+        <div>○ M4: Bode, Polar & Nyquist Stability</div>
+        <span style="color:var(--text-dim);">LVL 0/5</span>
+      </li>
+      <li class="quest-item carryover">
+        <div>★ M5: Compensators & State Space Basics</div>
+        <span style="color:var(--neon-cyan);">ACS BONUS 4/5</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="retro-box">
+    <div class="retro-title">
+      <span class="retro-title-left">MY 18 REGISTERED EXAMS</span>
+    </div>
+    <div class="tab-row">
+      <button class="pixel-btn active-tab" onclick="filterExams('all', this)">ALL (18)</button>
+      <button class="pixel-btn" onclick="filterExams('p1', this)">DEC 11-18</button>
+      <button class="pixel-btn" onclick="filterExams('p2', this)">DEC 28-30</button>
+      <button class="pixel-btn" onclick="filterExams('p3', this)">JAN 1-21</button>
+    </div>
+    <div class="quest-list" id="examList"></div>
+  </div>
+
+  <div class="retro-box">
+    <div class="retro-title"><span class="retro-title-left">BASICS CODEX</span></div>
+    <div class="formula-tag">★ Closed-Loop: T(s) = G(s) / (1 + G(s)H(s))</div>
+    <div class="formula-tag">★ State Model: x_dot = Ax + Bu | y = Cx + Du</div>
+    <div class="formula-tag">★ Shared Engine: Laplace -> LCS + MAT102 + EET305</div>
+  </div>
+
+  <script>
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function play8BitTone(freq, type = 'square', duration = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggle').textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (soundEnabled) play8BitTone(880, 'square', 0.1);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+      const bossDate = new Date('2026-12-11T13:30:00+05:30');
+      const diffMs = Math.max(0, bossDate - now);
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hrs = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      document.getElementById('nextBossTimer').textContent = `${days}D ${String(hrs).padStart(2, '0')}H`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    function formatTime(secs) {
+      const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+    function startTimer() {
+      play8BitTone(523.25, 'triangle', 0.1);
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById('stopwatch').textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+    function pauseTimer() {
+      play8BitTone(329.63, 'square', 0.1);
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    function resetTimer() {
+      play8BitTone(220.00, 'sawtooth', 0.15);
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsElapsed = 0;
+      document.getElementById('stopwatch').textContent = "00:00:00";
+    }
+
+    let currentExp = 350;
+    const maxExp = 500;
+    function addXP(amount) {
+      currentExp = Math.min(maxExp, currentExp + amount);
+      document.getElementById('expBar').style.width = ((currentExp / maxExp) * 100) + '%';
+      document.getElementById('expText').textContent = `${currentExp} / ${maxExp} XP`;
+      play8BitTone(659.25, 'square', 0.08);
+      setTimeout(() => play8BitTone(880, 'square', 0.15), 80);
+    }
+
+    const EXAMS = [
+      // Phase 1: Dec 11 - Dec 18
+      { id: 'eet302', phase: 'p1', date: '11-12', sem: 's6', code: 'EET302', name: 'Linear Control Sys (AN)', tag: 'BOSS #1', urgent: true },
+      { id: 'eet304', phase: 'p1', date: '14-12', sem: 's6', code: 'EET304', name: 'Power Systems II (AN)', tag: '5D-RUN', sprint: true },
+      { id: 'mat101', phase: 'p1', date: '15-12', sem: 's1', code: 'MAT101', name: 'Linear Alg & Calc (FN)', tag: '5D-RUN', sprint: true },
+      { id: 'eet306', phase: 'p1', date: '16-12', sem: 's6', code: 'EET306', name: 'Power Electronics (AN)', tag: '5D-RUN', sprint: true },
+      { id: 'mat102', phase: 'p1', date: '17-12', sem: 's1', code: 'MAT102', name: 'VCDET Maths (FN)', tag: '5D-RUN', sprint: true },
+      { id: 'eet322', phase: 'p1', date: '18-12', sem: 's6', code: 'EET322', name: 'Renewable Energy (AN)', tag: '5D-RUN', sprint: true },
+
+      // Phase 2: Dec 28 - Dec 30
+      { id: 'pht100', phase: 'p2', date: '28-12', sem: 's1', code: 'PHT100', name: 'Engg Physics A (FN)', tag: 'AM/PM!' },
+      { id: 'hut310', phase: 'p2', date: '28-12', sem: 's6', code: 'HUT310', name: 'Mgmt for Engg (AN)', tag: 'AM/PM!' },
+      { id: 'eet308', phase: 'p2', date: '30-12', sem: 's6', code: 'EET308', name: 'Comprehensive (AN)', tag: 'CORE' },
+
+      // Phase 3: Jan 01 - Jan 21
+      { id: 'est100', phase: 'p3', date: '01-01', sem: 's1', code: 'EST100', name: 'Engg Mechanics (FN)', tag: '' },
+      { id: 'eet301', phase: 'p3', date: '07-01', sem: 's5', code: 'EET301', name: 'Power Systems I (AN)', tag: '' },
+      { id: 'est130', phase: 'p3', date: '08-01', sem: 's1', code: 'EST130', name: 'BEEE (FN)', tag: 'BACK2BACK' },
+      { id: 'eet303', phase: 'p3', date: '11-01', sem: 's5', code: 'EET303', name: 'Microprocessors (AN)', tag: '' },
+      { id: 'eet305', phase: 'p3', date: '13-01', sem: 's5', code: 'EET305', name: 'Signals & Systems (AN)', tag: '' },
+      { id: 'eet307', phase: 'p3', date: '15-01', sem: 's5', code: 'EET307', name: 'Sync & Ind Machines (AN)', tag: '' },
+      { id: 'est102', phase: 'p3', date: '16-01', sem: 's1', code: 'EST102', name: 'Programming in C (FN)', tag: 'BACK2BACK' },
+      { id: 'hut300', phase: 'p3', date: '19-01', sem: 's5', code: 'HUT300', name: 'IEFT / MFE (AN)', tag: '' },
+      { id: 'mcn301', phase: 'p3', date: '21-01', sem: 's5', code: 'MCN301', name: 'Disaster Mgmt (AN)', tag: 'FINAL' }
+    ];
+
+    const doneMap = JSON.parse(localStorage.getItem('clearedExamsV1') || '{}');
+    let currentFilter = 'all';
+
+    function toggleDone(id) {
+      doneMap[id] = !doneMap[id];
+      localStorage.setItem('clearedExamsV1', JSON.stringify(doneMap));
+      play8BitTone(doneMap[id] ? 880 : 440, 'square', 0.08);
+      if (doneMap[id]) addXP(25);
+      renderExams();
+    }
+
+    function filterExams(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.tab-row .pixel-btn').forEach(b => b.classList.remove('active-tab'));
+      btn.classList.add('active-tab');
+      play8BitTone(540, 'triangle', 0.05);
+      renderExams();
+    }
+
+    function renderExams() {
+      const container = document.getElementById('examList');
+      container.innerHTML = '';
+      let cleared = 0;
+      EXAMS.forEach(ex => { if (doneMap[ex.id]) cleared++; });
+      document.getElementById('clearedCount').textContent = `${cleared} / ${EXAMS.length} CLEARED`;
+
+      EXAMS.forEach(ex => {
+        if (currentFilter !== 'all' && ex.phase !== currentFilter) return;
+        const isDone = !!doneMap[ex.id];
+        const row = document.createElement('div');
+        row.className = `exam-row ${ex.urgent ? 'urgent' : (ex.sprint ? 'sprint' : '')} ${isDone ? 'done' : ''}`;
+        row.innerHTML = `
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone('${ex.id}')">
+          <span style="color:var(--neon-green);">${ex.date}</span>
+          <span class="sem-pill sem-${ex.sem}">${ex.sem.toUpperCase()}</span>
+          <span><b>${ex.code}</b> ${ex.name}</span>
+          <span style="color:${ex.urgent ? 'var(--neon-magenta)' : 'var(--neon-amber)'};">${ex.tag}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+    renderExams();
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>KTU Engineering Exam Portal | S1/S2, S6, S7 Semesters &bull; 406 Questions &bull; Question Papers</title>
+    <title>KTU Engineering Exam Portal | S1/S2, S3, S6, S7 Semesters &bull; 406 Questions + EET205 Notes</title>
     
     <!-- Instant Anti-FOUC Theme Preload Script -->
     <script>
@@ -3402,14 +3402,14 @@ pre, code {
 .sem-dropdown-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.42rem;
     background: var(--bg-surface);
     color: var(--text-main);
     border: 1px solid var(--border-subtle);
-    padding: 0.5rem 0.95rem;
+    padding: 0.44rem 0.78rem;
     border-radius: 10px;
     font-family: var(--font-main);
-    font-size: 0.84rem;
+    font-size: 0.81rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -3458,23 +3458,24 @@ pre, code {
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    min-width: 330px;
+    min-width: 365px;
     background: var(--bg-surface);
+    background-color: var(--bg-surface);
+    opacity: 1;
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
-    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75);
-    padding: 0.4rem;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    padding: 0.45rem;
     display: none;
     flex-direction: column;
     gap: 0.25rem;
     z-index: 99999 !important;
-    animation: semMenuFadeIn 0.18s ease-out;
-    backdrop-filter: blur(16px);
+    animation: semMenuSlideIn 0.14s ease-out;
 }
 
-@keyframes semMenuFadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+@keyframes semMenuSlideIn {
+    from { transform: translateY(-4px); }
+    to { transform: translateY(0); }
 }
 
 .sem-dropdown.open .sem-dropdown-menu {
@@ -4105,7 +4106,7 @@ pre, code {
                 <div class="brand-logo-icon" aria-hidden="true">⚡</div>
                 <div class="brand-text">
                     <h1>KTU Mastery Portal</h1>
-                    <p class="brand-subtext">Semester-Wise Exam Vault: S1/S2, S6 &amp; S7 (406 Questions &bull; Authentic PYQs)</p>
+                    <p class="brand-subtext">Semester-Wise Exam Vault: S1/S2, S3, S6 &amp; S7 (406 Questions + EET205 Notes)</p>
                 </div>
             </div>
 
@@ -4238,6 +4239,31 @@ pre, code {
             </div>
         </div>
         
+        <div class="sem-dropdown" id="sem-dropdown-s3">
+            <button type="button" class="sem-dropdown-btn " data-sem="s3" onclick="toggleSemDropdown('s3', event)" aria-haspopup="true" aria-expanded="false" title="Click to view S3 EEE subjects">
+                <span class="sem-btn-icon">🔌</span>
+                <span class="sem-btn-label">S3 EEE</span>
+                <span class="sem-btn-count">1 Subject</span>
+                <span class="sem-btn-arrow">▾</span>
+            </button>
+            <div class="sem-dropdown-menu" id="menu-s3">
+                <div class="sem-menu-header">
+                    <span>🔌 S3 EEE</span>
+                    <span>1 Subject</span>
+                </div>
+                
+                <a href="analog_electronics.html" class="sem-menu-item " data-sem="s3" title="Open Analog Electronics (EET205) notes page">
+                    <span class="item-icon">🔌</span>
+                    <div class="item-info">
+                        <span class="item-title">Analog Electronics</span>
+                        <span class="item-code">EET205 &bull; 83 Qs • 81 Diagrams • Notes</span>
+                    </div>
+                    <span class="item-badge-pill" style="border-color: #f97316; color: #f97316;">EET205</span>
+                </a>
+                
+            </div>
+        </div>
+        
         <div class="sem-dropdown" id="sem-dropdown-s6">
             <button type="button" class="sem-dropdown-btn " data-sem="s6" onclick="toggleSemDropdown('s6', event)" aria-haspopup="true" aria-expanded="false" title="Click to view S6 EEE subjects">
                 <span class="sem-btn-icon">⚡</span>
@@ -4361,7 +4387,7 @@ pre, code {
 
         <div class="mobile-sem-select-wrapper">
             <select class="mobile-sem-select" id="mobile-subject-selector" onchange="handleMobileSelect(this.value)">
-                <option value="">Jump to any subject...</option><optgroup label="🏛️ S1 / S2 Foundation"><option value="view-lac" >📐 Linear Algebra and Calculus (MAT101)</option><option value="view-vcdet" >📈 Vector Calculus, Differential Equations and Transforms (MAT102)</option><option value="view-physics" >🔬 Engineering Physics A (PHT100)</option><option value="view-mechanics" >⚙️ Engineering Mechanics (EST100)</option><option value="view-beee" >💡 Basics of Electrical & Electronics Engineering (EST130)</option><option value="view-cprog" >💻 Programming in C (EST102)</option></optgroup><optgroup label="⚡ S6 EEE"><option value="view-lcs" >🎯 Linear Control Systems (EET302)</option><option value="view-ps2" >⚡ Power System II (EET304)</option><option value="view-pe" >🔌 Power Electronics (EET306)</option><option value="view-comp" >🎓 Comprehensive Course Work (EET308)</option><option value="view-res" >☀️ Renewable Energy Systems (EET322)</option><option value="view-mgt" >📊 Management for Engineers (HUT300)</option></optgroup><optgroup label="🚀 S7 EEE"><option value="view-acs" selected>📘 Advanced Control Systems (EET401)</option><option value="view-drive" >⚡ Electric Drives (EET413)</option><option value="view-mobile" >📱 Introduction to Mobile Computing (CST415)</option></optgroup>
+                <option value="">Jump to any subject...</option><optgroup label="🏛️ S1 / S2 Foundation"><option value="view-lac" >📐 Linear Algebra and Calculus (MAT101)</option><option value="view-vcdet" >📈 Vector Calculus, Differential Equations and Transforms (MAT102)</option><option value="view-physics" >🔬 Engineering Physics A (PHT100)</option><option value="view-mechanics" >⚙️ Engineering Mechanics (EST100)</option><option value="view-beee" >💡 Basics of Electrical & Electronics Engineering (EST130)</option><option value="view-cprog" >💻 Programming in C (EST102)</option></optgroup><optgroup label="🔌 S3 EEE"><option value="analog_electronics.html" >🔌 Analog Electronics (EET205) — Notes</option></optgroup><optgroup label="⚡ S6 EEE"><option value="view-lcs" >🎯 Linear Control Systems (EET302)</option><option value="view-ps2" >⚡ Power System II (EET304)</option><option value="view-pe" >🔌 Power Electronics (EET306)</option><option value="view-comp" >🎓 Comprehensive Course Work (EET308)</option><option value="view-res" >☀️ Renewable Energy Systems (EET322)</option><option value="view-mgt" >📊 Management for Engineers (HUT300)</option></optgroup><optgroup label="🚀 S7 EEE"><option value="view-acs" selected>📘 Advanced Control Systems (EET401)</option><option value="view-drive" >⚡ Electric Drives (EET413)</option><option value="view-mobile" >📱 Introduction to Mobile Computing (CST415)</option></optgroup>
             </select>
         </div>
     </div>
@@ -127216,6 +127242,13 @@ Modulation is performed digitally using an Inverse Fast Fourier Transform (IFFT)
         </div>
         
         <div class="footer-col">
+            <div class="footer-group-title">🔌 S3 EEE</div>
+            <div class="footer-links-col">
+                <a href="analog_electronics.html">Analog Electronics (EET205) &mdash; Notes Page</a>
+            </div>
+        </div>
+        
+        <div class="footer-col">
             <div class="footer-group-title">⚡ S6 EEE</div>
             <div class="footer-links-col">
                 <a href="#lcs.html" onclick="switchTab('view-lcs')">Linear Control Systems (EET302)</a><a href="#power_systems_2.html" onclick="switchTab('view-ps2')">Power System II (EET304)</a><a href="#power_electronics.html" onclick="switchTab('view-pe')">Power Electronics (EET306)</a><a href="#comprehensive.html" onclick="switchTab('view-comp')">Comprehensive Course Work (EET308)</a><a href="#renewable_energy.html" onclick="switchTab('view-res')">Renewable Energy Systems (EET322)</a><a href="#management.html" onclick="switchTab('view-mgt')">Management for Engineers (HUT300)</a>
@@ -127230,7 +127263,7 @@ Modulation is performed digitally using an Inverse Fast Fourier Transform (IFFT)
         </div>
         </div>
             <p>Designed for APJ Abdul Kalam Technological University (KTU) Engineering Students. Formatted with rigorous paragraph-style academic answers, step-by-step mathematical derivations with KaTeX, explicit image placeholders, and targeted YouTube problem-solving video links.</p>
-            <p>&copy; 2026 Academic Engineering Portal. S1/S2, S6, S7 Semesters &bull; 406 Master University Questions.</p>
+            <p>&copy; 2026 Academic Engineering Portal. S1/S2, S3, S6, S7 Semesters &bull; 406 Master University Questions + EET205 Notes (83 Qs).</p>
         </div>
     </footer>
 
@@ -127945,6 +127978,10 @@ function selectSubjectFromMenu(targetViewId, e) {
 
 function handleMobileSelect(val) {
     if (!val) return;
+    if (val.endsWith('.html')) {
+        window.location.href = val;
+        return;
+    }
     switchTab(val);
 }
 
@@ -128010,7 +128047,7 @@ function switchTab(targetId) {
     const indSem = document.getElementById('indicator-sem');
     const indTitle = document.getElementById('indicator-title');
     if (indSem) {
-        const semLabels = { 's1s2': 'S1 / S2 Foundation', 's6': 'S6 EEE', 's7': 'S7 EEE' };
+        const semLabels = { 's1s2': 'S1 / S2 Foundation', 's3': 'S3 EEE', 's6': 'S6 EEE', 's7': 'S7 EEE' };
         indSem.textContent = semLabels[activeSem] || activeSem.toUpperCase();
     }
     if (indTitle && activeTitle) {
